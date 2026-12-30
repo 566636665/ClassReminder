@@ -4,14 +4,19 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -73,6 +78,8 @@ public class MainActivity extends Activity {
     private List<WeekInfo> weeks = new ArrayList<>();
     private int selectedWeek = -2;
     private Store store;
+    private long downloadId = -1;
+    private BroadcastReceiver downloadReceiver;
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -91,6 +98,28 @@ public class MainActivity extends Activity {
         ensureExactAlarm();
         ReminderScheduler.scheduleAll(this);
 
+        downloadReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id != -1 && id == downloadId) {
+                    DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                    Uri uri = dm != null ? dm.getUriForDownloadedFile(id) : null;
+                    if (uri != null) {
+                        installApk(uri);
+                    } else {
+                        toast("下载失败或被取消");
+                    }
+                }
+            }
+        };
+        IntentFilter df = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(downloadReceiver, df, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(downloadReceiver, df);
+        }
+
         // 每次打开 App 也刷新一次天气闹钟（不依赖同步）
         new Thread(new Runnable() {
             @Override
@@ -101,6 +130,17 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) { }
             }
         }).start();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (downloadReceiver != null) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception ignored) { }
+            downloadReceiver = null;
+        }
+        super.onDestroy();
     }
 
     private void initUi() {
@@ -200,15 +240,8 @@ public class MainActivity extends Activity {
                             new AlertDialog.Builder(MainActivity.this)
                                     .setTitle("发现新版本 v" + fName)
                                     .setMessage("当前版本：v" + appVersion() + "\n最新版本：v" + fName
-                                            + "\n\n点击「下载更新」将在浏览器中下载 APK，下载完成后点击安装（覆盖安装即可，数据不会丢失）。")
-                                    .setPositiveButton("下载更新", (d, w) -> {
-                                        try {
-                                            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                                    android.net.Uri.parse(fUrl)));
-                                        } catch (Exception e) {
-                                            toast("无法打开浏览器，请手动访问 GitHub 仓库");
-                                        }
-                                    })
+                                            + "\n\n点击「下载更新」将在 App 内下载 APK，下载完成后自动弹出安装界面（覆盖安装即可，数据不会丢失）。")
+                                    .setPositiveButton("下载更新", (d, w) -> startDownloadUpdate(fUrl, fName))
                                     .setNegativeButton("取消", null)
                                     .show();
                         } else {
@@ -218,6 +251,57 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** 内置下载新版 APK（DownloadManager），完成后自动弹出系统安装界面 */
+    private void startDownloadUpdate(String url, String versionName) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                new AlertDialog.Builder(this)
+                        .setTitle("需要允许安装应用")
+                        .setMessage("在接下来的页面里开启「允许安装未知应用」，然后回到 App 再次点击「检查更新」即可。")
+                        .setPositiveButton("去设置", (d, w) -> {
+                            try {
+                                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:" + getPackageName())));
+                            } catch (Exception e) {
+                                toast("无法打开设置");
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
+                return;
+            }
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            if (dm == null) {
+                toast("系统下载管理器不可用");
+                return;
+            }
+            if (downloadId != -1) {
+                try { dm.remove(downloadId); } catch (Exception ignored) { }
+            }
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setTitle("课程表 v" + versionName);
+            req.setDescription("正在下载新版本…");
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "ClassReminder-update.apk");
+            downloadId = dm.enqueue(req);
+            toast("开始下载新版本，完成后会自动弹出安装");
+        } catch (Exception e) {
+            toast("下载失败：" + e.getMessage());
+        }
+    }
+
+    private void installApk(Uri uri) {
+        try {
+            Intent it = new Intent(Intent.ACTION_VIEW);
+            it.setDataAndType(uri, "application/vnd.android.package-archive");
+            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(it);
+        } catch (Exception e) {
+            toast("无法启动安装，请到通知栏查看下载");
+        }
     }
 
     /** 动态读取安装包版本号，避免界面写死 */

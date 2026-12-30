@@ -1,6 +1,6 @@
 {
-  "versionCode": 42,
-  "versionName": "5.1",
-  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v5.1/ClassReminder-v5.1.apk",
-  "releaseNotes": "底部仅保留一键评教；课表字体改用 dp 固定字号，时间拆两行，节次列加宽"
+  "versionCode": 43,
+  "versionName": "5.2",
+  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v5.2/ClassReminder-v5.2.apk",
+  "releaseNotes": "检查更新改为 App 内置下载（不跳浏览器），下载完成自动弹出安装"
 }
