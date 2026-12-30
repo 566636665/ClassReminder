@@ -86,3 +86,7 @@ dist/ClassReminder.apk        构建产物
 - CI（.github/workflows/ci.yml）：mojibake / Windows 保留名 / md 相对链接 三检查；tag 推送自动建 release＋附无根前缀源码 zip。
 - 治理：CONTRIBUTING.md、issue/PR 模板。
 - 注意：repo/CI 升级打 patch tag（如 v5.2.1）；App 功能升级才改 version.json 并附 APK。
+
+## v5.2.2 升级
+- CI 加 windows 矩阵、secret 扫描、version.json schema、shellcheck；release 附 checksums＋(如有)APK。
+- dependabot(actions)、SECURITY.md、CODEOWNERS、tools/bump_version.py。
