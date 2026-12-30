@@ -13,10 +13,11 @@
 - **深色模式**：手动开关，记住选择
 - **检查更新**：设置面板里点「检查更新」，读取 GitHub 上的最新版本号，有新版会弹出提示并可一键下载
 - **更多教务入口**：课表页最底部有「教学质量评价 / 教务系统 / 成绩查询 / 评教通知」小字入口，点击用浏览器跳转
+- **一键评教**：课表页底部小字「一键评教」，用已保存的教务账号登录，列出待评课程；评语可自己写或点「AI 评价」生成，一键把所有指标填满分并提交
 
 ## 📱 安装
 
-下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.7），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
+下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.8），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
 
 ## 🚀 使用
 

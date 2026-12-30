@@ -591,6 +591,14 @@ public class MainActivity extends Activity {
         addLinkChip(moreBox, "成绩查询", "https://www.hltz.net/hlzy_jsxsd/kscj/cjcx_frm");
         addLinkChip(moreBox, "评教通知", "https://www.gzhkxy.edu.cn/csjw/2026/1221/c585a77832/page.htm");
 
+        TextView evalChip = new TextView(this);
+        evalChip.setText("一键评教");
+        evalChip.setTextSize(8);
+        evalChip.setTextColor(c("#9CA3AF", "#6B7280"));
+        evalChip.setPadding(dp(4), dp(4), dp(4), dp(4));
+        evalChip.setOnClickListener(v -> startActivity(new Intent(this, EvaluationActivity.class)));
+        moreBox.addView(evalChip, new LinearLayout.LayoutParams(-2, -2));
+
         return sv;
     }
 
