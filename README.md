@@ -12,10 +12,11 @@
 - **下雨预警**：上课时段可能下雨时首页置顶黄色提示，可按小时精确判断（和风天气 / open-meteo / 中国天气网 三级数据源）
 - **深色模式**：手动开关，记住选择
 - **检查更新**：设置面板里点「检查更新」，读取 GitHub 上的最新版本号，有新版会弹出提示并可一键下载
+- **更多教务入口**：课表页最底部有「教学质量评价 / 教务系统 / 成绩查询 / 评教通知」小字入口，点击用浏览器跳转
 
 ## 📱 安装
 
-下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.5），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
+下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.6），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
 
 ## 🚀 使用
 

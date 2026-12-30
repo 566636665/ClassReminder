@@ -54,6 +54,9 @@ public class MainActivity extends Activity {
     };
     private static final String[] WD = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
 
+    // 署名：只写在程序里，不在界面展示
+    private static final String HIDDEN_CREDIT = "本项目由华立学生黄智远与 AI 协作完成";
+
     private EditText etAccount, etPassword, etAdvance, etQweather, etQweatherHost, etCxUser, etCxPass;
     private CheckBox cbCustom;
     private boolean customAdvance = false;
@@ -435,15 +438,6 @@ public class MainActivity extends Activity {
         stlp.topMargin = dp(10);
         settingsPanel.addView(tvStatus, stlp);
 
-        // 署名（低调小字，藏在设置面板底部）
-        TextView tvCredit = new TextView(this);
-        tvCredit.setText("本项目由华立学生黄智远与 AI 协作完成");
-        tvCredit.setTextSize(10);
-        tvCredit.setTextColor(c("#9CA3AF", "#6B7280"));
-        tvCredit.setGravity(Gravity.CENTER);
-        tvCredit.setPadding(0, dp(14), 0, dp(2));
-        settingsPanel.addView(tvCredit);
-
         btnSettings.setOnClickListener(v -> {
             settingsPanel.setVisibility(settingsPanel.getVisibility() == View.VISIBLE
                     ? View.GONE : View.VISIBLE);
@@ -584,7 +578,51 @@ public class MainActivity extends Activity {
         tlp.topMargin = dp(14);
         root.addView(tips, tlp);
 
+        // ===== 页面最底部：更多教务入口（点击跳转浏览器，主界面仍以课表为主） =====
+        TextView moreTitle = new TextView(this);
+        moreTitle.setText("更多教务入口");
+        moreTitle.setTextSize(10);
+        moreTitle.setTextColor(c("#9CA3AF", "#6B7280"));
+        moreTitle.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams mtlp = new LinearLayout.LayoutParams(-1, -2);
+        mtlp.topMargin = dp(14);
+        root.addView(moreTitle, mtlp);
+
+        LinearLayout moreBox = new LinearLayout(this);
+        moreBox.setOrientation(LinearLayout.HORIZONTAL);
+        moreBox.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams mblp = new LinearLayout.LayoutParams(-1, -2);
+        mblp.topMargin = dp(4);
+        root.addView(moreBox, mblp);
+
+        addLinkChip(moreBox, "教学质量评价", "https://www.hltz.net/hlzy_jsxsd/xspj/xspj_find.do");
+        addLinkChip(moreBox, "教务系统", "https://www.hltz.net/hlzy_jsxsd/");
+        addLinkChip(moreBox, "成绩查询", "https://www.hltz.net/hlzy_jsxsd/kscj/cjcx_frm");
+        addLinkChip(moreBox, "评教通知", "https://www.gzhkxy.edu.cn/csjw/2026/1221/c585a77832/page.htm");
+
         return sv;
+    }
+
+    /** 底部快捷跳转：低调小字，点击用浏览器打开 */
+    private void addLinkChip(LinearLayout parent, String text, String url) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(10);
+        tv.setTextColor(c("#6B7280", "#9CA3AF"));
+        tv.setPadding(dp(7), dp(5), dp(7), dp(5));
+        tv.setBackground(roundRect(darkMode ? "#1A1D23" : "#FFFFFF", dp(10)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.leftMargin = dp(3);
+        lp.rightMargin = dp(3);
+        tv.setLayoutParams(lp);
+        tv.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception e) {
+                toast("无法打开浏览器");
+            }
+        });
+        parent.addView(tv);
     }
 
     private void addLabel(LinearLayout parent, String text, int topMargin) {
