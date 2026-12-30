@@ -1,6 +1,6 @@
 {
-  "versionCode": 40,
-  "versionName": "4.9",
-  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v4.9/ClassReminder-v4.9.apk",
-  "releaseNotes": "一键评教支持复选框自选课程（默认不勾选，可全选待评/清空）"
+  "versionCode": 41,
+  "versionName": "5.0",
+  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v5.0/ClassReminder-v5.0.apk",
+  "releaseNotes": "AI 评价模板扩充到 24 条（离线随机，不重复上一条）"
 }
