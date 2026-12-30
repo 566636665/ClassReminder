@@ -80,3 +80,9 @@ dist/ClassReminder.apk        构建产物
 - 教务系统 / 学习通接口可能随学校系统升级而变化，如有失效欢迎反馈
 - 学习通作业状态通过页面特征判断（分数、我的答案、暂时保存、打回理由等），仅供参考
 - 仅供个人学习使用
+
+## CI / 治理
+
+- CI（.github/workflows/ci.yml）：mojibake / Windows 保留名 / md 相对链接 三检查；tag 推送自动建 release＋附无根前缀源码 zip。
+- 治理：CONTRIBUTING.md、issue/PR 模板。
+- 注意：repo/CI 升级打 patch tag（如 v5.2.1）；App 功能升级才改 version.json 并附 APK。
