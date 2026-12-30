@@ -578,18 +578,13 @@ public class MainActivity extends Activity {
         tlp.topMargin = dp(14);
         root.addView(tips, tlp);
 
-        // ===== 页面最底部：隐蔽的教务入口（小字，点击跳转浏览器，主界面仍以课表为主） =====
+        // ===== 页面最底部：仅保留隐蔽的「一键评教」入口（小字） =====
         LinearLayout moreBox = new LinearLayout(this);
         moreBox.setOrientation(LinearLayout.HORIZONTAL);
         moreBox.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams mblp = new LinearLayout.LayoutParams(-1, -2);
         mblp.topMargin = dp(4);
         root.addView(moreBox, mblp);
-
-        addLinkChip(moreBox, "教学质量评价", "https://www.hltz.net/hlzy_jsxsd/xspj/xspj_find.do");
-        addLinkChip(moreBox, "教务系统", "https://www.hltz.net/hlzy_jsxsd/");
-        addLinkChip(moreBox, "成绩查询", "https://www.hltz.net/hlzy_jsxsd/kscj/cjcx_frm");
-        addLinkChip(moreBox, "评教通知", "https://www.gzhkxy.edu.cn/csjw/2026/1221/c585a77832/page.htm");
 
         TextView evalChip = new TextView(this);
         evalChip.setText("一键评教");
@@ -600,27 +595,6 @@ public class MainActivity extends Activity {
         moreBox.addView(evalChip, new LinearLayout.LayoutParams(-2, -2));
 
         return sv;
-    }
-
-    /** 底部快捷跳转：低调小字，点击用浏览器打开 */
-    private void addLinkChip(LinearLayout parent, String text, String url) {
-        TextView tv = new TextView(this);
-        tv.setText(text);
-        tv.setTextSize(8);
-        tv.setTextColor(c("#9CA3AF", "#6B7280"));
-        tv.setPadding(dp(4), dp(4), dp(4), dp(4));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.leftMargin = dp(3);
-        lp.rightMargin = dp(3);
-        tv.setLayoutParams(lp);
-        tv.setOnClickListener(v -> {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Exception e) {
-                toast("无法打开浏览器");
-            }
-        });
-        parent.addView(tv);
     }
 
     private void addLabel(LinearLayout parent, String text, int topMargin) {
@@ -827,7 +801,7 @@ public class MainActivity extends Activity {
         header.setLayoutParams(new LinearLayout.LayoutParams(-1, dp(32)));
         header.setBackground(roundRect(darkMode ? "#1A1D23" : "#F1F5F9", dp(8)));
         final String weekBase = weekBaseDate();
-        header.addView(headCell("节次"), weightLp(0.95f));
+        header.addView(headCell("节次"), weightLp(1.0f));
         for (int d : days) {
             String dateTxt = weekBase.isEmpty() ? "" : mmdd(dateAdd(weekBase, d - 1));
             header.addView(headCellDay(WD[d - 1], dateTxt), weightLp(1f));
@@ -842,7 +816,7 @@ public class MainActivity extends Activity {
             rowLp.topMargin = dp(2);
             row.setLayoutParams(rowLp);
 
-            row.addView(sectionCell(r), weightLp(0.95f));
+            row.addView(sectionCell(r), weightLp(1.0f));
             for (int d : days) {
                 List<Course> matches = findCourses(list, d, r.startSection);
                 row.addView(courseCell(matches), weightLp(1f));
@@ -907,7 +881,7 @@ public class MainActivity extends Activity {
 
         TextView t1 = new TextView(this);
         t1.setText(wd);
-        t1.setTextSize(10);
+        t1.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 10);
         t1.setGravity(Gravity.CENTER);
         t1.setTextColor(c("#6B7280", "#9CA3AF"));
         box.addView(t1);
@@ -915,7 +889,7 @@ public class MainActivity extends Activity {
         if (date != null && !date.isEmpty()) {
             TextView t2 = new TextView(this);
             t2.setText(date);
-            t2.setTextSize(8);
+            t2.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 8);
             t2.setGravity(Gravity.CENTER);
             t2.setTextColor(c("#9CA3AF", "#6B7280"));
             box.addView(t2);
@@ -1073,7 +1047,7 @@ public class MainActivity extends Activity {
     private View headCell(String text) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextSize(10);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 10);
         tv.setGravity(Gravity.CENTER);
         tv.setTextColor(c("#6B7280", "#9CA3AF"));
         return tv;
@@ -1088,16 +1062,19 @@ public class MainActivity extends Activity {
 
         TextView t1 = new TextView(this);
         t1.setText(r.startSection + "-" + r.endSection + "节");
-        t1.setTextSize(9);
+        t1.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 9);
         t1.setGravity(Gravity.CENTER);
         t1.setTextColor(c("#374151", "#D1D5DB"));
 
         String time = r.timeText == null ? "" : r.timeText;
+        // 时间拆两行（开始 / 结束），窄屏不截断，也不受系统字体缩放影响
+        time = time.replace("-", "\n");
 
         TextView t2 = new TextView(this);
         t2.setText(time);
-        t2.setTextSize(7);
+        t2.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 7);
         t2.setGravity(Gravity.CENTER);
+        t2.setLineSpacing(dp(1), 1f);
         t2.setTextColor(c("#9CA3AF", "#6B7280"));
 
         box.addView(t1);
@@ -1123,14 +1100,14 @@ public class MainActivity extends Activity {
 
         TextView name = new TextView(this);
         name.setText(c.name);
-        name.setTextSize(8);
+        name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 8);
         name.setTextColor(c("#1F2937", "#E5E7EB"));
         name.setMaxLines(2);
         name.setEllipsize(TextUtils.TruncateAt.END);
 
         TextView room = new TextView(this);
         room.setText(shortRoom(c.room));
-        room.setTextSize(7);
+        room.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 7);
         room.setTextColor(c("#6B7280", "#9CA3AF"));
         room.setMaxLines(1);
         room.setEllipsize(TextUtils.TruncateAt.END);
@@ -1141,7 +1118,7 @@ public class MainActivity extends Activity {
         if (matches.size() > 1) {
             TextView more = new TextView(this);
             more.setText("+" + (matches.size() - 1));
-            more.setTextSize(7);
+            more.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 7);
             more.setTextColor(c("#9CA3AF", "#6B7280"));
             box.addView(more);
         }

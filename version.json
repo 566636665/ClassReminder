@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0",
-  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v5.0/ClassReminder-v5.0.apk",
-  "releaseNotes": "AI 评价模板扩充到 24 条（离线随机，不重复上一条）"
+  "versionCode": 42,
+  "versionName": "5.1",
+  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v5.1/ClassReminder-v5.1.apk",
+  "releaseNotes": "底部仅保留一键评教；课表字体改用 dp 固定字号，时间拆两行，节次列加宽"
 }
