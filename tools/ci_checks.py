@@ -4,6 +4,7 @@ Usage: python tools/ci_checks.py {mojibake|reserved|links}
 """
 import re
 import sys
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,6 +70,35 @@ def links():
     return 0
 
 
+def secrets():
+    import re as _re
+    pats = [r'ghp_[A-Za-z0-9]{36}', r'github_pat_[A-Za-z0-9_]{20,}', r'AKIA[0-9A-Z]{16}',
+            r'-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----']
+    bad = []
+    for p in files():
+        if p.suffix.lower() in BINARY_EXT:
+            continue
+        t = p.read_text(encoding='utf-8', errors='replace')
+        if any(_re.search(pat, t) for pat in pats):
+            bad.append(str(p.relative_to(ROOT)))
+    if bad:
+        print('SECRETS:', bad)
+        return 1
+    print('secrets: clean')
+    return 0
+
+
+def versionjson():
+    v = json.loads((ROOT / 'version.json').read_text(encoding='utf-8'))
+    ok = isinstance(v.get('versionCode'), int) and isinstance(v.get('versionName'), str) \
+        and str(v.get('apkUrl', '')).startswith('https://') and isinstance(v.get('releaseNotes'), str)
+    if not ok:
+        print('VERSIONJSON invalid')
+        return 1
+    print('versionjson: clean', v['versionName'])
+    return 0
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'mojibake'
-    sys.exit({'mojibake': mojibake, 'reserved': reserved, 'links': links}[cmd]())
+    sys.exit({'mojibake': mojibake, 'reserved': reserved, 'links': links, 'secrets': secrets, 'versionjson': versionjson}[cmd]())
