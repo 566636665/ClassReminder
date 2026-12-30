@@ -32,6 +32,7 @@ public class EvaluationClient {
         public String score = "";
         public String editUrl = "";
         public boolean submitted = false;
+        public boolean selected = false;
     }
 
     public EvaluationClient() {

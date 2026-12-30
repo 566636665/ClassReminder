@@ -12,6 +12,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -93,6 +94,28 @@ public class EvaluationActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(12), 0, dp(12), dp(16));
+
+        LinearLayout selRow = new LinearLayout(this);
+        selRow.setOrientation(LinearLayout.HORIZONTAL);
+        selRow.setGravity(Gravity.CENTER_VERTICAL);
+        selRow.setPadding(0, dp(4), 0, dp(4));
+        content.addView(selRow, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView btnSelAll = new TextView(this);
+        btnSelAll.setText("全选待评");
+        btnSelAll.setTextSize(11);
+        btnSelAll.setTextColor(Color.parseColor("#4F46E5"));
+        btnSelAll.setPadding(0, dp(4), dp(14), dp(4));
+        btnSelAll.setOnClickListener(v -> selectAll(true));
+        selRow.addView(btnSelAll);
+
+        TextView btnSelNone = new TextView(this);
+        btnSelNone.setText("清空选择");
+        btnSelNone.setTextSize(11);
+        btnSelNone.setTextColor(Color.parseColor("#6B7280"));
+        btnSelNone.setPadding(0, dp(4), dp(14), dp(4));
+        btnSelNone.setOnClickListener(v -> selectAll(false));
+        selRow.addView(btnSelNone);
 
         listBox = new LinearLayout(this);
         listBox.setOrientation(LinearLayout.VERTICAL);
@@ -217,20 +240,30 @@ public class EvaluationActivity extends Activity {
             if (c.submitted) done++;
             else todo++;
         }
-        tvStatus.setText("共 " + courses.size() + " 门 · 待评 " + todo + " 门 · 已提交 " + done + " 门");
+        updateSelCount();
 
-        for (EvaluationClient.EvalCourse c : courses) {
+        for (final EvaluationClient.EvalCourse c : courses) {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.HORIZONTAL);
             card.setGravity(Gravity.CENTER_VERTICAL);
             card.setBackground(roundRect("#FFFFFF", dp(10)));
-            card.setPadding(dp(10), dp(8), dp(10), dp(8));
+            card.setPadding(dp(8), dp(8), dp(10), dp(8));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(6);
             card.setLayoutParams(lp);
 
+            CheckBox cb = new CheckBox(this);
+            cb.setChecked(c.selected && !c.submitted);
+            cb.setEnabled(!c.submitted);
+            cb.setPadding(dp(2), dp(2), dp(2), dp(2));
+            cb.setOnCheckedChangeListener((v, checked) -> {
+                c.selected = checked;
+                updateSelCount();
+            });
+            card.addView(cb);
+
             TextView name = new TextView(this);
-            name.setText(c.name + "\n" + c.teacher + "  ·  ￥".replace("￥", "") + c.score + "分");
+            name.setText(c.name + "\n" + c.teacher + "  ·  总评分 " + c.score + "分");
             name.setTextSize(12);
             name.setTextColor(Color.parseColor("#111827"));
             card.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
@@ -245,6 +278,31 @@ public class EvaluationActivity extends Activity {
 
             listBox.addView(card);
         }
+    }
+
+    private void updateSelCount() {
+        int sel = 0;
+        for (EvaluationClient.EvalCourse c : courses) {
+            if (!c.submitted && c.selected) sel++;
+        }
+        int todo = 0, done = 0;
+        for (EvaluationClient.EvalCourse c : courses) {
+            if (c.submitted) done++;
+            else todo++;
+        }
+        if (tvStatus != null) {
+            tvStatus.setText("共 " + courses.size() + " 门 · 待评 " + todo + " · 已选 " + sel + " · 已提交 " + done);
+        }
+        if (btnAll != null && !evaluating) {
+            btnAll.setText(sel > 0 ? "一键评教（已选 " + sel + " 门）" : "一键评教（满分+提交）");
+        }
+    }
+
+    private void selectAll(boolean on) {
+        for (EvaluationClient.EvalCourse c : courses) {
+            if (!c.submitted) c.selected = on;
+        }
+        renderList();
     }
 
     private void onAi() {
@@ -268,17 +326,22 @@ public class EvaluationActivity extends Activity {
         }
         final List<EvaluationClient.EvalCourse> todo = new ArrayList<>();
         for (EvaluationClient.EvalCourse c : courses) {
-            if (!c.submitted) todo.add(c);
+            if (!c.submitted && c.selected) todo.add(c);
         }
         if (todo.isEmpty()) {
-            toast("没有待评课程");
+            toast("请先勾选要评的课程（左边复选框）");
             return;
         }
+        StringBuilder names = new StringBuilder();
+        for (EvaluationClient.EvalCourse c : todo) {
+            names.append("· ").append(c.name).append("\n");
+        }
         new AlertDialog.Builder(this)
-                .setTitle("确认一键评教")
-                .setMessage("将把 " + todo.size() + " 门待评课程的所有指标填满分并正式提交。\n\n评语：" + comment
+                .setTitle("确认提交 " + todo.size() + " 门课程")
+                .setMessage("将把以下课程的所有指标填满分并正式提交：\n" + names
+                        + "\n评语：" + comment
                         + "\n\n提交后教务系统不允许修改，是否继续？")
-                .setPositiveButton("全部提交", (d, w) -> doEvaluate(todo, comment))
+                .setPositiveButton("提交已选", (d, w) -> doEvaluate(todo, comment))
                 .setNegativeButton("取消", null)
                 .show();
     }
