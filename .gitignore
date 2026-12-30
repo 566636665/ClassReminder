@@ -1,0 +1,12 @@
+# 构建产物
+build/
+*.idsig
+*.apk
+# 允许提交的发布包
+!dist/ClassReminder.apk
+# 本地签名密钥（不要提交）
+*.keystore
+*.jks
+local.properties
+# 旧版本存档（可能含历史账号信息）
+archive/
