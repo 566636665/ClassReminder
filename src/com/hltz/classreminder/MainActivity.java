@@ -578,16 +578,7 @@ public class MainActivity extends Activity {
         tlp.topMargin = dp(14);
         root.addView(tips, tlp);
 
-        // ===== 页面最底部：更多教务入口（点击跳转浏览器，主界面仍以课表为主） =====
-        TextView moreTitle = new TextView(this);
-        moreTitle.setText("更多教务入口");
-        moreTitle.setTextSize(10);
-        moreTitle.setTextColor(c("#9CA3AF", "#6B7280"));
-        moreTitle.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams mtlp = new LinearLayout.LayoutParams(-1, -2);
-        mtlp.topMargin = dp(14);
-        root.addView(moreTitle, mtlp);
-
+        // ===== 页面最底部：隐蔽的教务入口（小字，点击跳转浏览器，主界面仍以课表为主） =====
         LinearLayout moreBox = new LinearLayout(this);
         moreBox.setOrientation(LinearLayout.HORIZONTAL);
         moreBox.setGravity(Gravity.CENTER);
@@ -607,10 +598,9 @@ public class MainActivity extends Activity {
     private void addLinkChip(LinearLayout parent, String text, String url) {
         TextView tv = new TextView(this);
         tv.setText(text);
-        tv.setTextSize(10);
-        tv.setTextColor(c("#6B7280", "#9CA3AF"));
-        tv.setPadding(dp(7), dp(5), dp(7), dp(5));
-        tv.setBackground(roundRect(darkMode ? "#1A1D23" : "#FFFFFF", dp(10)));
+        tv.setTextSize(8);
+        tv.setTextColor(c("#9CA3AF", "#6B7280"));
+        tv.setPadding(dp(4), dp(4), dp(4), dp(4));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
         lp.leftMargin = dp(3);
         lp.rightMargin = dp(3);

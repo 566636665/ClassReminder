@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "4.6",
-  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v4.6/ClassReminder-v4.6.apk",
-  "releaseNotes": "课表页底部新增更多教务入口（教学质量评价等，点击跳转）；署名仅写在程序内不再显示"
+  "versionCode": 38,
+  "versionName": "4.7",
+  "apkUrl": "https://github.com/566636665/ClassReminder/releases/download/v4.7/ClassReminder-v4.7.apk",
+  "releaseNotes": "底部教务入口改为更隐蔽的小字；移除公开署名"
 }
