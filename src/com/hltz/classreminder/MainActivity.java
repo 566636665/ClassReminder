@@ -435,6 +435,15 @@ public class MainActivity extends Activity {
         stlp.topMargin = dp(10);
         settingsPanel.addView(tvStatus, stlp);
 
+        // 署名（低调小字，藏在设置面板底部）
+        TextView tvCredit = new TextView(this);
+        tvCredit.setText("本项目由华立学生黄智远与 AI 协作完成");
+        tvCredit.setTextSize(10);
+        tvCredit.setTextColor(c("#9CA3AF", "#6B7280"));
+        tvCredit.setGravity(Gravity.CENTER);
+        tvCredit.setPadding(0, dp(14), 0, dp(2));
+        settingsPanel.addView(tvCredit);
+
         btnSettings.setOnClickListener(v -> {
             settingsPanel.setVisibility(settingsPanel.getVisibility() == View.VISIBLE
                     ? View.GONE : View.VISIBLE);
