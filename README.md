@@ -17,6 +17,8 @@
 
 下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.4），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
 
+学生专用版：[华立学生特别供应版 v4.4](https://github.com/566636665/ClassReminder/releases/tag/v4.4-huali)（功能相同，面向广州华立科技职业学院学生分发）。
+
 ## 🚀 使用
 
 1. 打开 App →「⚙ 设置」
