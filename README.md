@@ -15,7 +15,7 @@
 
 ## 📱 安装
 
-下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)（当前 v4.4），或自行构建（见下方）。
+下载 [Release 中的 APK](https://github.com/566636665/ClassReminder/releases/latest)（当前 v4.4），或直接下载 [dist/ClassReminder.apk](dist/ClassReminder.apk)，也可自行构建（见下方）。
 
 ## 🚀 使用
 
