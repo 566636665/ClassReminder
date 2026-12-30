@@ -121,6 +121,102 @@ public class MainActivity extends Activity {
         return Color.parseColor(darkMode ? dark : light);
     }
 
+    // ---------------- 检查更新 ----------------
+
+    private int appVersionCode() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** 从 GitHub 读取 version.json（多源回退：raw / jsDelivr / API） */
+    private static String fetchVersionJson() {
+        String[] urls = {
+                "https://raw.githubusercontent.com/566636665/ClassReminder/main/version.json",
+                "https://cdn.jsdelivr.net/gh/566636665/ClassReminder@main/version.json",
+                "https://api.github.com/repos/566636665/ClassReminder/contents/version.json"
+        };
+        for (String u : urls) {
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(10000);
+                c.setInstanceFollowRedirects(true);
+                c.setRequestProperty("User-Agent", "ClassReminder/Android");
+                java.io.InputStream is = c.getInputStream();
+                java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
+                is.close();
+                c.disconnect();
+                String body = new String(bos.toByteArray(), "UTF-8");
+                if (u.contains("api.github.com")) {
+                    org.json.JSONObject o = new org.json.JSONObject(body);
+                    String content = o.optString("content", "");
+                    body = new String(android.util.Base64.decode(content, android.util.Base64.DEFAULT), "UTF-8");
+                }
+                if (body.contains("versionCode")) return body;
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    private void checkUpdate() {
+        toast("正在检查更新…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String body = fetchVersionJson();
+                int remoteCode = 0;
+                String remoteName = "";
+                String apkUrl = "https://github.com/566636665/ClassReminder/raw/main/dist/ClassReminder.apk";
+                try {
+                    if (body != null) {
+                        org.json.JSONObject o = new org.json.JSONObject(body);
+                        remoteCode = o.optInt("versionCode", 0);
+                        remoteName = o.optString("versionName", "");
+                        String u = o.optString("apkUrl", "");
+                        if (!u.isEmpty()) apkUrl = u;
+                    }
+                } catch (Exception ignored) { }
+                final int fCode = remoteCode;
+                final String fName = remoteName;
+                final String fUrl = apkUrl;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (fCode <= 0) {
+                            toast("检查更新失败，请检查网络后重试");
+                            return;
+                        }
+                        int cur = appVersionCode();
+                        if (fCode > cur) {
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("发现新版本 v" + fName)
+                                    .setMessage("当前版本：v" + appVersion() + "\n最新版本：v" + fName
+                                            + "\n\n点击「下载更新」将在浏览器中下载 APK，下载完成后点击安装（覆盖安装即可，数据不会丢失）。")
+                                    .setPositiveButton("下载更新", (d, w) -> {
+                                        try {
+                                            startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                                    android.net.Uri.parse(fUrl)));
+                                        } catch (Exception e) {
+                                            toast("无法打开浏览器，请手动访问 GitHub 仓库");
+                                        }
+                                    })
+                                    .setNegativeButton("取消", null)
+                                    .show();
+                        } else {
+                            toast("已是最新版本 v" + appVersion());
+                        }
+                    }
+                });
+            }
+        }).start();
+    }
+
     /** 动态读取安装包版本号，避免界面写死 */
     private String appVersion() {
         try {
@@ -318,6 +414,18 @@ public class MainActivity extends Activity {
         btnSync.setLayoutParams(blp);
         btnSync.setOnClickListener(v -> doSync());
         settingsPanel.addView(btnSync);
+
+        Button btnCheckUpdate = new Button(this);
+        btnCheckUpdate.setText("🔄 检查更新");
+        btnCheckUpdate.setAllCaps(false);
+        btnCheckUpdate.setTextSize(13);
+        btnCheckUpdate.setTextColor(c("#374151", "#D1D5DB"));
+        btnCheckUpdate.setBackground(roundRect(darkMode ? "#2A2F38" : "#EEF2F7", dp(10)));
+        LinearLayout.LayoutParams culp = new LinearLayout.LayoutParams(-1, dp(42));
+        culp.topMargin = dp(8);
+        btnCheckUpdate.setLayoutParams(culp);
+        btnCheckUpdate.setOnClickListener(v -> checkUpdate());
+        settingsPanel.addView(btnCheckUpdate);
 
         tvStatus = new TextView(this);
         tvStatus.setTextSize(12);
