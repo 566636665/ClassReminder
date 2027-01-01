@@ -33,6 +33,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -66,7 +67,7 @@ public class MainActivity extends Activity {
     private CheckBox cbCustom;
     private boolean customAdvance = false;
     private Button btnSync;
-    private TextView tvStatus, tvWeekTip, tvWeather;
+    private TextView tvStatus, tvWeekTip, tvWeather, tvNoticeDot;
     private Spinner spTerm, spWeek;
     private LinearLayout gridContainer, settingsPanel;
     private final CheckBox[] dayBoxes = new CheckBox[7];
@@ -120,6 +121,8 @@ public class MainActivity extends Activity {
             registerReceiver(downloadReceiver, df);
         }
 
+        silentCheckUpdate();
+
         // 每次打开 App 也刷新一次天气闹钟（不依赖同步）
         new Thread(new Runnable() {
             @Override
@@ -127,6 +130,50 @@ public class MainActivity extends Activity {
                 try {
                     java.util.Map<String, Integer> rain = new WeatherClient().fetchHourlyProb();
                     WeatherScheduler.scheduleAll(MainActivity.this, rain);
+                } catch (Exception ignored) { }
+            }
+        }).start();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateNoticeDot();
+    }
+
+    private void updateNoticeDot() {
+        if (tvNoticeDot != null) {
+            boolean show = store != null && store.updateRemoteCode() > store.updateSeenCode();
+            tvNoticeDot.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /** 静默检查系统更新：有新版则记录更新通知并点亮红点 */
+    private void silentCheckUpdate() {
+        if (store == null) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String body = fetchVersionJson();
+                    if (body == null) return;
+                    org.json.JSONObject o = new org.json.JSONObject(body);
+                    final int code = o.optInt("versionCode", 0);
+                    final String name = o.optString("versionName", "");
+                    final String url = o.optString("apkUrl", "");
+                    final String notes = o.optString("releaseNotes", "");
+                    Store s2 = new Store(MainActivity.this);
+                    if (code > appVersionCode()) {
+                        s2.setUpdateNotice(code, name, url, notes);
+                    } else {
+                        s2.clearUpdateNotice();
+                    }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            updateNoticeDot();
+                        }
+                    });
                 } catch (Exception ignored) { }
             }
         }).start();
@@ -237,6 +284,8 @@ public class MainActivity extends Activity {
                         }
                         int cur = appVersionCode();
                         if (fCode > cur) {
+                            store.setUpdateNotice(fCode, fName, fUrl, "");
+                            updateNoticeDot();
                             new AlertDialog.Builder(MainActivity.this)
                                     .setTitle("发现新版本 v" + fName)
                                     .setMessage("当前版本：v" + appVersion() + "\n最新版本：v" + fName
@@ -662,21 +711,48 @@ public class MainActivity extends Activity {
         tlp.topMargin = dp(14);
         root.addView(tips, tlp);
 
-        // ===== 页面最底部：仅保留隐蔽的「一键评教」入口（小字） =====
-        LinearLayout moreBox = new LinearLayout(this);
-        moreBox.setOrientation(LinearLayout.HORIZONTAL);
-        moreBox.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams mblp = new LinearLayout.LayoutParams(-1, -2);
-        mblp.topMargin = dp(4);
-        root.addView(moreBox, mblp);
+        // ===== 底部按钮：通知（带红点）+ 一键评教（显眼大按钮） =====
+        LinearLayout actionRow = new LinearLayout(this);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams arlp = new LinearLayout.LayoutParams(-1, -2);
+        arlp.topMargin = dp(14);
+        root.addView(actionRow, arlp);
 
-        TextView evalChip = new TextView(this);
-        evalChip.setText("一键评教");
-        evalChip.setTextSize(8);
-        evalChip.setTextColor(c("#9CA3AF", "#6B7280"));
-        evalChip.setPadding(dp(4), dp(4), dp(4), dp(4));
-        evalChip.setOnClickListener(v -> startActivity(new Intent(this, EvaluationActivity.class)));
-        moreBox.addView(evalChip, new LinearLayout.LayoutParams(-2, -2));
+        FrameLayout noticeWrap = new FrameLayout(this);
+        LinearLayout.LayoutParams nwlp = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        nwlp.rightMargin = dp(8);
+        actionRow.addView(noticeWrap, nwlp);
+
+        TextView btnNotice = new TextView(this);
+        btnNotice.setText("🔔 通知");
+        btnNotice.setTextSize(14);
+        btnNotice.setGravity(Gravity.CENTER);
+        btnNotice.setTextColor(c("#4F46E5", "#A5B4FC"));
+        btnNotice.setBackground(roundRect(darkMode ? "#1E1B4B" : "#EEF2FF", dp(12)));
+        btnNotice.setOnClickListener(v -> startActivity(new Intent(this, NoticeActivity.class)));
+        noticeWrap.addView(btnNotice, new FrameLayout.LayoutParams(-1, dp(46)));
+
+        tvNoticeDot = new TextView(this);
+        tvNoticeDot.setText("●");
+        tvNoticeDot.setTextSize(11);
+        tvNoticeDot.setTextColor(Color.parseColor("#EF4444"));
+        FrameLayout.LayoutParams dlpDot = new FrameLayout.LayoutParams(-2, -2);
+        dlpDot.gravity = Gravity.TOP | Gravity.END;
+        dlpDot.topMargin = dp(3);
+        dlpDot.rightMargin = dp(8);
+        noticeWrap.addView(tvNoticeDot, dlpDot);
+        updateNoticeDot();
+
+        TextView btnEval = new TextView(this);
+        btnEval.setText("📝 一键评教");
+        btnEval.setTextSize(15);
+        btnEval.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnEval.setGravity(Gravity.CENTER);
+        btnEval.setTextColor(Color.WHITE);
+        btnEval.setBackground(gradientCards("#4F46E5", "#7C3AED", dp(12)));
+        btnEval.setElevation(dp(3));
+        btnEval.setOnClickListener(v -> startActivity(new Intent(this, EvaluationActivity.class)));
+        actionRow.addView(btnEval, new LinearLayout.LayoutParams(0, dp(46), 1.3f));
 
         return sv;
     }

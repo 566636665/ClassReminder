@@ -129,7 +129,7 @@ public class ChaoxingClient {
         try {
             String html = "";
             String finalUrl = "";
-            for (int attempt = 0; attempt < 3; attempt++) {
+            for (int attempt = 0; attempt < 4; attempt++) {
                 try {
                     HttpURLConnection c = open(a.workUrl, "GET");
                     c.setRequestProperty("Referer", "https://i.chaoxing.com");
@@ -143,7 +143,7 @@ public class ChaoxingClient {
                 boolean blocked = html.contains("提示页面") || html.contains("antispider") || html.length() < 15000;
                 if (!blocked) break;
                 try {
-                    Thread.sleep(1500);
+                    Thread.sleep(2000);
                 } catch (InterruptedException ignored) { }
             }
             if (html == null) html = "";
@@ -154,20 +154,21 @@ public class ChaoxingClient {
                 return a;
             }
 
-            // 打回
+            // 已完成优先：已作答 / 已批阅 / 等待教师批阅（打回后重新提交的也会命中这里）
+            if (html.contains("resultNum") || html.contains("我的答案") || html.contains("正确答案")
+                    || html.contains("等待教师批阅") || html.contains("待批阅")) {
+                a.status = "已完成";
+                Matcher m = Pattern.compile("resultNum\"[^>]*>\\s*<i[^>]*>([^<]*)</i>").matcher(html);
+                if (m.find()) a.score = m.group(1).trim();
+                return a;
+            }
+
+            // 打回（未重新提交）
             if (html.contains("打回理由") || html.contains("打回重做")) {
                 a.status = "已打回";
                 Matcher m = Pattern.compile("打回理由：?</h2>\\s*<p[^>]*>([^<]*)").matcher(html);
                 if (!m.find()) m = Pattern.compile("打回理由：?([^<]{1,80})").matcher(html);
                 if (m.find()) a.reason = m.group(1).trim();
-                return a;
-            }
-
-            // 已批阅/已作答
-            if (html.contains("resultNum") || html.contains("我的答案") || html.contains("正确答案")) {
-                a.status = "已完成";
-                Matcher m = Pattern.compile("resultNum\"[^>]*>\\s*<i[^>]*>([^<]*)</i>").matcher(html);
-                if (m.find()) a.score = m.group(1).trim();
                 return a;
             }
 

@@ -172,4 +172,31 @@ public class Store {
         } catch (Exception ignored) { }
         return list;
     }
+
+    /** 系统更新通知：远程版本信息 + 已读版本号（红点 = remoteCode > seenCode） */
+    public int updateRemoteCode() { return sp.getInt("update_remote_code", 0); }
+    public String updateRemoteName() { return sp.getString("update_remote_name", ""); }
+    public String updateRemoteUrl() { return sp.getString("update_remote_url", ""); }
+    public String updateNotes() { return sp.getString("update_notes", ""); }
+
+    public void setUpdateNotice(int code, String name, String url, String notes) {
+        sp.edit()
+                .putInt("update_remote_code", code)
+                .putString("update_remote_name", name == null ? "" : name)
+                .putString("update_remote_url", url == null ? "" : url)
+                .putString("update_notes", notes == null ? "" : notes)
+                .apply();
+    }
+
+    public void clearUpdateNotice() {
+        sp.edit()
+                .putInt("update_remote_code", 0)
+                .putString("update_remote_name", "")
+                .putString("update_remote_url", "")
+                .putString("update_notes", "")
+                .apply();
+    }
+
+    public int updateSeenCode() { return sp.getInt("update_seen_code", 0); }
+    public void setUpdateSeenCode(int code) { sp.edit().putInt("update_seen_code", code).apply(); }
 }

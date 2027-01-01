@@ -53,13 +53,13 @@ public class ScoreParser {
                 String h = i < headers.size() ? headers.get(i) : "";
                 String v = cells.get(i);
                 if (v.isEmpty()) continue;
-                if (h.contains("课程名称") || h.contains("课程") || h.equals("科目")) s.name = v;
+                if (h.contains("课程名称") || h.equals("科目")) s.name = v;
                 else if (h.contains("性质")) s.nature = v;
+                else if (h.contains("绩点") || h.contains("GPA")) s.gpa = v;
                 else if (h.contains("学分")) s.credit = v;
                 else if (h.contains("成绩") && !h.contains("标识")) s.score = v;
-                else if (h.contains("考试") || h.contains("考核")) s.examType = v;
-                else if (h.contains("学期") || h.contains("开课")) s.term = v;
-                else if (h.contains("绩点") || h.contains("GPA")) s.gpa = v;
+                else if (h.contains("考核") || h.contains("考试")) s.examType = v;
+                else if (h.contains("学期")) s.term = v;
             }
 
             // 表头没匹配上时按常见顺序兜底：0序号 1课程 2性质 3学分 4成绩

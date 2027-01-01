@@ -202,12 +202,24 @@ public class ScoreActivity extends Activity {
             row.setLayoutParams(lp);
             row.setOnClickListener(v -> showDetail(s));
 
+            LinearLayout nameBox = new LinearLayout(this);
+            nameBox.setOrientation(LinearLayout.VERTICAL);
             TextView name = new TextView(this);
             name.setText(s.name);
             name.setTextSize(13);
             name.setTextColor(color("#111827"));
             name.setMaxLines(2);
-            row.addView(name, weightLp(1f));
+            nameBox.addView(name);
+            String subTxt = (s.nature.isEmpty() ? "" : s.nature)
+                    + (s.gpa.isEmpty() ? "" : (s.nature.isEmpty() ? "" : " · ") + "绩点 " + s.gpa);
+            if (!subTxt.isEmpty()) {
+                TextView sub = new TextView(this);
+                sub.setText(subTxt);
+                sub.setTextSize(10);
+                sub.setTextColor(color("#9CA3AF"));
+                nameBox.addView(sub);
+            }
+            row.addView(nameBox, weightLp(1f));
 
             TextView credit = new TextView(this);
             credit.setText(s.credit);
@@ -216,7 +228,7 @@ public class ScoreActivity extends Activity {
             row.addView(credit, weightLp(0.8f));
 
             TextView score = new TextView(this);
-            score.setText(s.score);
+            score.setText(s.score == null || s.score.isEmpty() ? "—" : s.score);
             score.setTextSize(17);
             score.setGravity(Gravity.CENTER);
             score.setTextColor(scoreColor(s.score));
@@ -239,16 +251,90 @@ public class ScoreActivity extends Activity {
     }
 
     private int scoreColor(String sc) {
+        String t = sc == null ? "" : sc.trim();
+        if (t.isEmpty()) return color("#9CA3AF");
         try {
-            double v = Double.parseDouble(sc.trim());
+            double v = Double.parseDouble(t);
             if (v >= 90) return color("#16A34A");
-            if (v >= 60) return color("#2563EB");
+            if (v >= 80) return color("#2563EB");
+            if (v >= 70) return color("#0EA5E9");
+            if (v >= 60) return color("#F59E0B");
             return color("#DC2626");
         } catch (Exception e) {
-            if (sc.contains("优秀")) return color("#16A34A");
-            if (sc.contains("不及格") || sc.contains("未通过")) return color("#DC2626");
+            if (t.contains("不及格") || t.contains("未通过") || t.contains("不通过")) return color("#DC2626");
+            if (t.contains("优秀")) return color("#16A34A");
+            if (t.contains("良好")) return color("#2563EB");
+            if (t.contains("中等")) return color("#0EA5E9");
+            if (t.contains("及格") || t.contains("通过")) return color("#F59E0B");
             return color("#6B7280");
         }
+    }
+
+    /** 成绩汇总：门数 / 总学分 / 加权平均分 / 平均学分绩点 / 不及格门数 */
+    private String summary(List<Score> list) {
+        double creditSum = 0, weighted = 0;
+        double gpaWeighted = 0, gpaCredits = 0;
+        int fail = 0;
+        for (Score s : list) {
+            double credit = parseNum(s.credit);
+            double sc = scoreValue(s.score);
+            if (sc >= 0 && credit > 0) {
+                weighted += sc * credit;
+                creditSum += credit;
+            }
+            double gpa = parseNum(s.gpa);
+            if (gpa > 0 && credit > 0) {
+                gpaWeighted += gpa * credit;
+                gpaCredits += credit;
+            }
+            String t = s.score == null ? "" : s.score.trim();
+            if (t.contains("不及格") || t.contains("未通过") || t.contains("不通过")) fail++;
+            else {
+                double v = parseNum(t);
+                if (!t.isEmpty() && v >= 0 && v < 60) fail++;
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("共 ").append(list.size()).append(" 门");
+        if (creditSum > 0) sb.append(" · 总学分 ").append(fmtNum(creditSum));
+        if (weighted > 0 && creditSum > 0) sb.append(" · 加权平均分 ").append(fmtNum(weighted / creditSum));
+        if (gpaCredits > 0) sb.append(" · 平均绩点 ").append(fmtNum(gpaWeighted / gpaCredits));
+        if (fail > 0) sb.append(" · 不及格 ").append(fail).append(" 门");
+        return sb.toString();
+    }
+
+    private double parseNum(String s) {
+        if (s == null) return -1;
+        try {
+            return Double.parseDouble(s.trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** 成绩转数值：数字直接用；等级制换算为典型分数 */
+    private double scoreValue(String s) {
+        if (s == null) return -1;
+        String t = s.trim();
+        if (t.isEmpty()) return -1;
+        try {
+            return Double.parseDouble(t);
+        } catch (Exception e) {
+            if (t.contains("优秀")) return 95;
+            if (t.contains("良好")) return 85;
+            if (t.contains("中等")) return 75;
+            if (t.contains("及格") || t.contains("通过")) {
+                if (t.contains("不及格") || t.contains("不通过") || t.contains("未通过")) return 40;
+                return 65;
+            }
+            if (t.contains("不及格") || t.contains("不通过") || t.contains("未通过")) return 40;
+            return -1;
+        }
+    }
+
+    private String fmtNum(double v) {
+        if (Math.abs(v - Math.round(v)) < 0.005) return String.valueOf(Math.round(v));
+        return String.format(java.util.Locale.CHINA, "%.2f", v);
     }
 
     private void showDetail(Score s) {
@@ -309,7 +395,7 @@ public class ScoreActivity extends Activity {
                             scores.addAll(result);
                             renderList();
                             tvStatus.setText("查询成功。");
-                            tvSummary.setText("共 " + result.size() + " 门课程，点击条目可看详情。");
+                            tvSummary.setText(summary(result));
                         }
                     });
                 } catch (final Exception e) {
